@@ -2,7 +2,7 @@
 # Sourced by .bashrc.tmpl and .zshrc only on non-headless machines (gated
 # by the .bashrc.tmpl headless conditional; zsh is excluded from headless
 # entirely). Never sourced on headless — this is what keeps the brew warning
-# off headless machines. Plain POSIX shell; every brew/nvm/cargo add is
+# off headless machines. Plain POSIX shell; every brew/cargo add is
 # existence-checked, not assumed (paths.sh's rule: a machine without the tool
 # skips it and stays quiet).
 #
@@ -54,14 +54,6 @@ if command -v brew >/dev/null 2>&1; then
     pg_prefix=$(brew --prefix postgresql@17 2>/dev/null)
     [ -n "$pg_prefix" ] && add_to_path "$pg_prefix/bin"
 fi
-
-#############################################################################
-# nvm — node version manager
-# -----------------------------------------------------
-
-export NVM_DIR="$([ -z "${XDG_CONFIG_HOME-}" ] && printf %s "${HOME}/.nvm" || printf %s "${XDG_CONFIG_HOME}/nvm")"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
 
 #############################################################################
 # tmux — plugin manager path

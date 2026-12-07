@@ -450,10 +450,3 @@ git clone https://github.com/eza-community/eza-themes.git
 mkdir -p ~/.config/eza
 ln -sf "$(pwd)/eza-themes/themes/$EZA_THEME.yml" ~/.config/eza/theme.yml
 ```
-
-### nvm
-
-Note that you probably want to change this URL to match the latest supported
-version:
-
-`curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash`
