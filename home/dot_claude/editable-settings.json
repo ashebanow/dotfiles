@@ -1,9 +1,14 @@
 {
   "env": {
     "NODE_EXTRA_CA_CERTS": "/etc/ssl/certs/ca-certificates.crt",
-    "CLAUDE_CODE_CERT_STORE": "bundled,system"
+    "CLAUDE_CODE_CERT_STORE": "bundled,system",
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
   },
   "permissions": {
+    "allow": [
+      "Bash(linear issue update:*)",
+      "Bash(linear issue comment add:*)"
+    ],
     "deny": [
       "Read(.env*)",
       "Read(secrets/**)",
