@@ -6,6 +6,10 @@
 .config/mise/config.toml
 .local/bin/setup-mise.sh
 
+# nvm retired in favor of nix-managed node (nodejs_26 via the nix-config
+# cli-build-essentials module); per-project versions come from devenv (2026-12)
+.config/nvm
+
 # lib/install/nix.sh (dead code, never active) removed; this was its
 # only consumer (2026-08)
 .local/share/nix/etc-nix-nix.conf

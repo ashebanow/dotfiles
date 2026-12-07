@@ -16,7 +16,7 @@ export _SHELL_NAME=bash
 # Portable aliases/functions (shared with zsh, every machine class)
 . "$HOME/.config/shell/core.sh"
 {{ if not .headless }}
-# Personal dev tools (brew/nvm/cargo/bling/tmux plugin manager) — headless
+# Personal dev tools (brew/cargo/bling/tmux plugin manager) — headless
 # machines skip this, which keeps the brew warning off them
 . "$HOME/.config/shell/devtools.sh"
 {{ end }}
