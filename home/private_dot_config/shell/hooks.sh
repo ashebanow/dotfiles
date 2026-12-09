@@ -1,6 +1,7 @@
 # ~/.config/shell/hooks.sh — tool-init wiring, keyed on $_SHELL_NAME
 # Sourced by .zshrc (after zshrc.d: compinit must precede the compdef calls)
-# and by .bashrc (after the bashrc.d loop). Entrypoints set _SHELL_NAME;
+# and by .bashrc (after the bashrc.d loop, interactive shells only: the tv
+# and fzf key bindings warn without line editing). Entrypoints set _SHELL_NAME;
 # this file only substitutes it. Zero shell branches (audit 2026-09-01).
 
 : "${_SHELL_NAME:=${SHELL##*/}}"   # fallback only; entrypoints set it explicitly

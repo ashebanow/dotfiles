@@ -46,5 +46,10 @@ if [ -d ~/.config/bashrc.d ]; then
 fi
 unset rc
 
-# Tool init, keyed on $_SHELL_NAME
-. "$HOME/.config/shell/hooks.sh"
+# Tool init, keyed on $_SHELL_NAME. Interactive shells only: sshd runs
+# ~/.bashrc for `ssh host cmd` too, and the key bindings tv and fzf install
+# there fail with "bind: warning: line editing not enabled". Prompt,
+# completions and bindings are useless without a terminal anyway.
+if [[ $- == *i* ]]; then
+  . "$HOME/.config/shell/hooks.sh"
+fi
