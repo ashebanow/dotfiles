@@ -1,3 +1,0 @@
-[submodule "home/private_dot_local/share/fonts"]
-	path = fonts
-	url = git@github.com:ashebanow/fonts.git
