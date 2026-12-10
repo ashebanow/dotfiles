@@ -11,3 +11,15 @@
 if (( ${+functions[replay_path_adds]} )); then
   replay_path_adds
 fi
+
+# NixOS: put /run/wrappers/bin (the setuid sudo/su/mount/passwd wrappers) at
+# the FRONT of PATH. MUST run after replay_path_adds, which re-prepends
+# /run/current-system/sw/bin -- whose store sudo has no setuid bit -- and
+# buries the wrapper again; the matching block at the end of
+# shell/paths.sh runs too early to survive that in login zsh (BOX-126,
+# BOX-296). typeset -U drops the old entry without forking at login.
+# Existence-guarded: no-op on macOS and hosts without the wrappers.
+if [[ -d /run/wrappers/bin ]]; then
+  export PATH="/run/wrappers/bin${PATH:+:$PATH}"
+  typeset -U path
+fi
