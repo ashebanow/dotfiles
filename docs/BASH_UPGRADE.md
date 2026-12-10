@@ -64,8 +64,9 @@ cover:
      fail-safe, not a gap. The `BWS_ACCESS_TOKEN` environment fallback
      (comment already says "for CI/headless") is for machines where _you_
      export it yourself — CI runners, or a dev machine outside macOS.
-   - No macOS `path_helper` on Linux → `replay_path_adds` is irrelevant there
-     (it is macOS-zsh-only anyway).
+   - No macOS `path_helper` on Linux, but `replay_path_adds` still runs in
+     login zsh there and re-prepends `/run/current-system/sw/bin` on NixOS —
+     which is why `.zprofile` re-bumps `/run/wrappers/bin` after it (BOX-296).
 2. **`nix develop` on nix-config** (`~/Development/nix/nix-config/main`) — nix
    runs _bash_ by default in dev shells, but this project changes infrequently,
    so this is an occasional, low-stakes surface:
@@ -195,7 +196,7 @@ home/
       rc.sh                               # T3 portable aliases/functions (moved from zshrc.d)
       hooks.sh                            # T2 tool-init wiring, keyed on $_SHELL_NAME
     zsh/
-      dot_zprofile                        # unchanged (replay_path_adds)
+      dot_zprofile                        # replay_path_adds, then NixOS wrapper bump (BOX-296)
       dot_zshrc.tmpl                      # entrypoint: set _SHELL_NAME, source shared, then zshrc.d
       zshrc.d/                            # T1 zsh-only files stay here (zinit, completions, history,
                                           #   eza -g globals, zmx assoc-array bits)
