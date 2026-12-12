@@ -311,7 +311,6 @@ Here are the GitHub URLs for each Development/ subdirectory:
 ./ricing/dracula/git: https://github.com/dracula/git.git
 ./ricing/dracula/wezterm: https://github.com/dracula/wezterm.git
 ./ricing/dracula/foot: https://github.com/dracula/foot
-./ricing/dracula/warp: https://github.com/dracula/warp.git
 ./ricing/dracula/zsh-syntax-highlighting: https://github.com/dracula/zsh-syntax-highlighting.git
 ./ricing/dracula/zsh: https://github.com/dracula/zsh.git
 ./ricing/dracula/wallpaper: https://github.com/dracula/wallpaper.git
@@ -392,24 +391,6 @@ dotfiles, you can uninstall it via:
 ```bash
 bash <(curl -s https://raw.githubusercontent.com/lunarvim/lunarvim/master/utils/installer/uninstall.sh)
 ```
-
-### warp-terminal
-
-For arch:
-
-    sudo sh -c "echo -e '\n[warpdotdev]\nServer = https://releases.warp.dev/linux/pacman/\$repo/\$arch' >> /etc/pacman.conf"
-    sudo pacman-key -r "linux-maintainers@warp.dev"
-    sudo pacman-key --lsign-key "linux-maintainers@warp.dev"
-    sudo pacman -Sy warp-terminal
-
-For ubuntu:
-
-    sudo apt-get install wget gpg
-    wget -qO- https://releases.warp.dev/linux/keys/warp.asc | gpg --dearmor > warpdotdev.gpg
-    sudo install -D -o root -g root -m 644 warpdotdev.gpg /etc/apt/keyrings/warpdotdev.gpg
-    sudo sh -c 'echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/warpdotdev.gpg] https://releases.warp.dev/linux/deb stable main" > /etc/apt/sources.list.d/warpdotdev.list'
-    rm warpdotdev.gpg
-    sudo apt update && sudo apt install warp-terminal
 
 ### tailscale
 
