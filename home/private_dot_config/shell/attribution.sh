@@ -72,8 +72,8 @@ _gateway_client() {
   # a builtin and fails with "Failed to run command".
   #
   # --reason is mandatory since secretspec 0.21: require_reason defaults to
-  # "agents", and its agent detection matches TERM_PROGRAM=WarpTerminal (and
-  # CLAUDECODE etc.), so without it every launch from Warp is refused.
+  # "agents", and its agent detection matches agent harnesses (CLAUDECODE
+  # etc.), so without it every launch from one is refused.
   SECRETSPEC_FILE="$manifest" secretspec run -P production -S dev \
     --reason "$tool: bifrost gateway attribution key (BOX-149)" -- "$tool" "$@"
 }

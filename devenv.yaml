@@ -18,7 +18,7 @@ shell: zsh
 #     /var/lib/secrets/bws-access-token is root-only and delivered only to
 #     systemd units via LoadCredential), so auto-activation fails with
 #     "BWS access_token credential is not set".
-#   - Under Warp or agent harnesses, SecretSpec's `require_reason` policy
+#   - Under agent harnesses, SecretSpec's `require_reason` policy
 #     rejects the hook's evaluation because `devenv shell` has no `--reason`
 #     flag.
 #
