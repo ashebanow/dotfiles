@@ -289,6 +289,63 @@ test: _nix-host
         ;;
     esac
 
+# On a Mac, nix-config writes /etc/pam.d/sudo_local as a regular file
+# (modules/infra/darwin-sudo-local.nix, BOX-394). Generations from before that
+# change expect a nix-darwin symlink there, and their /etc check aborts on the
+# regular file ("Unexpected files in /etc"). So a regular file is moved aside
+# first, under the .before-nix-darwin name nix-darwin itself asks for, and
+# restored if the rollback fails. A missing sudo_local is harmless: stock
+# macOS ships only sudo_local.template, and sudo works without the file.
+#
+# Roll back to the previous system generation (run on the machine itself)
+[group('nix')]
+rollback: _nix-host
+    #!/usr/bin/env bash
+    set -euo pipefail
+    case "$(uname -s)" in
+      Darwin)
+        f=/etc/pam.d/sudo_local
+        aside="$f.before-nix-darwin"
+        moved=0
+        if [[ -f "$f" && ! -L "$f" ]]; then
+            if [[ -e "$aside" ]]; then
+                sudo mv "$aside" "$aside.$(date +%Y%m%d%H%M%S)"
+            fi
+            echo "Moving $f aside to $aside (older generations expect a symlink there)"
+            sudo mv "$f" "$aside"
+            moved=1
+        fi
+        if ! sudo darwin-rebuild --rollback; then
+            if [[ $moved == 1 && ! -e "$f" ]]; then
+                echo "Rollback failed; restoring $f" >&2
+                sudo mv "$aside" "$f"
+            fi
+            exit 1
+        fi
+        if [[ -L "$f" ]]; then
+            echo
+            echo "warning: this generation predates BOX-394: $f is a store symlink again."
+            echo "  Do not upgrade, reinstall or uninstall the immurok cask until you switch"
+            echo "  forward: its scripts would write through the symlink into /nix/store."
+        fi
+        ;;
+      Linux)
+        if [[ ! -e /etc/NIXOS ]]; then
+            echo "error: this Linux machine isn't NixOS — nothing to roll back" >&2
+            exit 1
+        fi
+        if command -v nh >/dev/null 2>&1; then
+            nh os rollback
+        else
+            sudo nixos-rebuild switch --rollback
+        fi
+        ;;
+      *)
+        echo "error: unsupported platform $(uname -s)" >&2
+        exit 1
+        ;;
+    esac
+
 # Garbage-collect the Nix store: old system generations plus unreachable
 # store paths. nh clean all when available; platform-appropriate fallbacks
 # otherwise (NixOS hosts prune via nix-env generations, darwin via
