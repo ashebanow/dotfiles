@@ -16,7 +16,7 @@
 --
 -- This item ID is BWS key `CACHIX_AUTH_TOKEN`. The value is read through
 -- chezmoi's `bitwardenSecrets` template function, the same mechanism the
--- Raycast and Hermes templates use, so nothing in git holds the secret.
+-- Hermes template uses, so nothing in git holds the secret.
 --
 -- Dhall needs the quotes: authToken is a Text field.
 { authToken = "{{ (bitwardenSecrets "7d5939fa-cb7f-4c77-bfe8-b4b4010442e8").value }}"

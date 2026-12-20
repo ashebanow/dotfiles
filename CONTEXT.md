@@ -47,7 +47,7 @@ Terms used across this repo and its planning docs (wayfinder maps). Sharpened
   `bifrost-config.json`, each client by whatever its launch path allows. The
   client side is deliberately not uniform: `secretspec run` for the CLI tools
   (pi, hermes) and for Open WebUI's systemd unit, chezmoi `bitwardenSecrets`
-  for Raycast (a GUI app with no launch hook), and the macOS keychain for Zed
+  for Hermes (a GUI app with no launch hook), and the macOS keychain for Zed
   (which cannot interpolate env vars in its settings). No delivery path writes
   a value to git. *Attribution* is not *authorization*: these keys are recorded
   while `enforce_auth_on_inference` is `false`, so they label traffic without
