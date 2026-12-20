@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.8.0",
+  "lastChangelogVersion": "1.9.1",
   "compaction": {
     "enabled": true,
     "reserveTokens": 32000,
@@ -34,5 +34,6 @@
   "extensionChangelogVersions": {
     "{\"source\":\"npm:@feniix/pi-exa\",\"scope\":\"user\"}": "7.1.1",
     "{\"source\":\"npm:pi-rex-subagents\",\"scope\":\"user\"}": "0.1.0"
-  }
+  },
+  "radiusIntroShown": true
 }
