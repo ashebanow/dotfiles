@@ -1,7 +1,5 @@
 # ~/.config/shell/core.sh — portable aliases/functions shared by zsh and bash
-# and by every machine class (chezmoi template: carries the darwin pinentry
-# conditional — the only conditional in a chunk). Plain POSIX shell; no
-# zsh-vs-bash branches.
+# and by every machine class. Plain POSIX shell; no zsh-vs-bash branches.
 
 # -----------------------------------------------------
 # General aliases, navigation, and utility functions
@@ -84,12 +82,3 @@ s() {
 
 # starship — prompt (init in hooks.sh)
 export STARSHIP_LOG=error
-
-# -----------------------------------------------------
-# System-level configs: pinentry (darwin only; needed for rbw)
-# -----------------------------------------------------
-
-{{ if eq .chezmoi.os "darwin" }}
-# pinentry, needed for rbw
-alias pinentry='pinentry-mac'
-{{- end }}
