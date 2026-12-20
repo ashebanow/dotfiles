@@ -30,6 +30,7 @@ fi
 #                                      so this is /home/podman/nix-config)
 #   /etc/nixos                       — yuzu, at NixOS's default flake location
 for candidate in "$HOME/Development/nix/nix-config/main" \
+                 "$HOME/Development/homelab/nix-config/main" \
                  "$HOME/nix-config" \
                  /etc/nixos; do
   if [[ -f "$candidate/flake.nix" ]]; then
