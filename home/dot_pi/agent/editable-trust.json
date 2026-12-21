@@ -1,7 +1,7 @@
 {
   "/Users/ashebanow/.local/share/chezmoi": true,
   "/Users/ashebanow/Development/boxboworg/suwiki": true,
-  "/Users/ashebanow/Development/nix/nix-config": true,
+  "/Users/ashebanow/Development/homelab/nix-config": true,
   "/Users/ashebanow/Development/worktrunk-fix": true,
   "/etc/nixos": true
 }
