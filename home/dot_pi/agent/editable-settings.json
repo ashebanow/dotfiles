@@ -17,7 +17,8 @@
     "git:https://github.com/joshleblanc/pi-minimax",
     "npm:@feniix/pi-exa",
     "npm:pi-rex-subagents",
-    "npm:@amaster.ai/pi-image-gen"
+    "npm:@amaster.ai/pi-image-gen",
+    "npm:@notlebedev/pi-direnv"
   ],
   "pi-exa": {
     "enabledTools": [
