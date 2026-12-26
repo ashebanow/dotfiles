@@ -6,7 +6,18 @@
 
 : "${_SHELL_NAME:=${SHELL##*/}}"   # fallback only; entrypoints set it explicitly
 
-command -v direnv >/dev/null 2>&1           && eval "$(direnv hook "$_SHELL_NAME")"
+# direnv boot: prefer direnvis (nix-config BOX-472, the live-progress front for
+# direnv — a drop-in, so every .envrc stays untouched) when the host has it;
+# fall back to stock direnv hook. direnvis ships in programs.direnv.package on
+# the NixOS hosts, so `command -v direnvis` is the test — the macs have no
+# direnvis binary and keep the plain hook. NixOS also wires direnvis into
+# /etc/zshrc; that eval runs BEFORE this file sources, so a bare `direnv hook`
+# here would redefine _direnv_hook on top of it and shadow the wrapper.
+if command -v direnvis >/dev/null 2>&1; then
+  eval "$(direnvis hook "$_SHELL_NAME")"
+elif command -v direnv >/dev/null 2>&1; then
+  eval "$(direnv hook "$_SHELL_NAME")"
+fi
 command -v starship >/dev/null 2>&1         && eval "$(starship init "$_SHELL_NAME")"
 
 # Starship prompt gates (zsh). The gates read STARSHIP_CMD_STATUS, which
