@@ -32,7 +32,7 @@ source "$HOME/.config/shell/paths.sh"
 export SHELL=$(which zsh)
 
 #############################################################################
-# SSH agent socket (BOX-298)
+# SSH agent socket (BOX-298, BOX-472 follow-on)
 
 # gcr-ssh-agent's socket. Desktop sessions export it themselves; shells whose
 # parent is not the desktop session do not — Rex terminals under
@@ -40,9 +40,22 @@ export SHELL=$(which zsh)
 # tries to sign: ssh-keygen -Y sign cannot reach an agent, so the commit aborts
 # with "Couldn't get agent socket?" before git writes the object.
 #
-# Only fills an EMPTY value: a session that already points at an agent (1Password,
-# a forwarded socket, a custom ssh-agent) keeps it. The -S test makes this a
-# no-op on macOS and on headless hosts, which have no gcr.
+# Rex terminals are the second case now. Since Rex 1.0.2 ("every terminal now
+# gets its own SSH_AUTH_SOCK") each terminal's env carries a per-terminal
+# socket, /run/rex/agent/<server>/t-<terminal> -> .../s-<session>, which only
+# resolves while a `rex forward ssh-agent` is running. With no forward the
+# symlink dangles, and treating "set" as "working" leaves git unable to
+# sign — so a set value has to be PROVED, not assumed.
+#
+# The probe is `ssh-add -l` (a socket connect and a list request — no key
+# material moves; it fails in microseconds against a dead socket). Rules:
+#   - set and answers     -> keep it (a live forward, 1Password, a custom agent)
+#   - set and does not    -> drop it, so the fallback below gets a chance
+#   - unset               -> fall through to the fallback
+# The -S test makes the fallback a no-op on macOS and on headless hosts.
+if [[ -n "${SSH_AUTH_SOCK:-}" ]] && ! ssh-add -l >/dev/null 2>&1; then
+  unset SSH_AUTH_SOCK
+fi
 if [[ -z "${SSH_AUTH_SOCK:-}" && -S "/run/user/$UID/gcr/.ssh" ]]; then
   export SSH_AUTH_SOCK="/run/user/$UID/gcr/.ssh"
 fi
