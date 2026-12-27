@@ -5,8 +5,8 @@ Issues, specs, and tickets for this repo live in **Linear**, not GitHub.
 - **Team**: Boxbow, key `BOX` (issue IDs look like `BOX-130`)
 - **Project**: [Chezmoi](https://linear.app/boxbow/project/chezmoi-edbe1f926445)
 - **Access**: the `linear` CLI ([schpet/linear-cli](https://github.com/schpet/linear-cli)) on
-  PATH. Flags and subcommands live in the `linear-cli` skill (`~/.agents/skills/linear-cli`);
-  invoke it when a recipe below is not enough. The recipes here are the ones this repo's
+  PATH. `linear skill show` prints the installed version's own guide (the `linear-cli` skill
+  just points there); read it when a recipe below is not enough. The recipes here are the ones this repo's
   skills need, verified against this workspace.
 
 GitHub is used only for code (PRs against `ashebanow/dotfiles`). GitHub Issues are **not** a tracked
@@ -37,10 +37,10 @@ shell-mangled.
 
 | Operation        | Command                                                                                                                                                                                                                                        |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fetch a ticket   | `linear issue view BOX-<n> --json` (fields: `description`, `state.name`, `labels.nodes[].name`, `parent`, `children.nodes[]`, `assignee`)                                                                                                      |
-| Read its history | `linear issue comment list BOX-<n> --json` (`.nodes[]`, newest first: `body`, `user`, `createdAt`)                                                                                                                                             |
-| List tickets     | `linear issue query --team BOX --project Chezmoi --state unstarted --state started --json --limit 0` — `--state` takes state **types** (`triage`, `backlog`, `unstarted`, `started`, `completed`, `canceled`), never names; repeat it to union |
-| Create a ticket  | `linear issue create --no-interactive --project Chezmoi --title "…" --description-file body.md` (`--label <name>` repeatable; `--parent BOX-<n>` for a sub-issue; `--state Todo`)                                                              |
+| Fetch a ticket   | `linear issue view BOX-<n> --json` (fields: `description`, `state.name`, `labels[].name`, `parent`, `children[]`, `assignee`)                                                                                                      |
+| Read its history | `linear issue comment list BOX-<n> --json` (an array, newest first: `body`, `user`, `createdAt`)                                                                                                                                             |
+| List tickets     | `linear issue query --team BOX --project Chezmoi --state unstarted --state started --json --limit all` — `--state` takes state **types** (`triage`, `backlog`, `unstarted`, `started`, `completed`, `canceled`), never names; repeat it to union |
+| Create a ticket  | `linear issue create --no-input --project Chezmoi --title "…" --description-file body.md` (`--label <name>` repeatable; `--parent BOX-<n>` for a sub-issue; `--state Todo`)                                                              |
 | Comment          | `linear issue comment add BOX-<n> --body-file note.md`                                                                                                                                                                                         |
 | Labels           | `linear issue update BOX-<n> --add-label "Ready For Agent"` / `--remove-label …` (by name; `--label` _replaces_ the whole set). Inventory: `linear label list`                                                                                 |
 | Change state     | `linear issue update BOX-<n> --state "In Progress"` (by name; `linear team states` lists them)                                                                                                                                                 |
@@ -73,7 +73,7 @@ Code and such in blocks is different, it doesn't wrap.
 
 ## When a skill says "publish to the issue tracker"
 
-`linear issue create --no-interactive --project Chezmoi --title "…" --description-file …`.
+`linear issue create --no-input --project Chezmoi --title "…" --description-file …`.
 For a set of tickets, create blockers first so each `relation add` can name a real id.
 
 ## When a skill says "fetch the relevant ticket"
@@ -92,9 +92,9 @@ unblocked when every blocker is in a `completed` or `canceled` state — read th
 Used by `/wayfinder`. The **map** is one issue; **child** tickets are its Linear sub-issues.
 
 - **Map**: an issue with the `wayfinder:map` label holding the Notes / Decisions-so-far / Fog
-  body. `linear issue view BOX-<map> --json` lists its children under `children.nodes[]`
+  body. `linear issue view BOX-<map> --json` lists its children under `children[]`
   (identifier, title, state name).
-- **Child ticket**: `linear issue create --no-interactive --project Chezmoi --parent
+- **Child ticket**: `linear issue create --no-input --project Chezmoi --parent
 BOX-<map> --label wayfinder:<type> --title "…" --description-file …` with `<type>` one of
   `research` / `prototype` / `grilling` / `task`.
 - **Blocking**: `linear issue relation add BOX-<child> blocked-by BOX-<other>`.

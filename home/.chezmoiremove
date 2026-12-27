@@ -43,6 +43,11 @@
 .zshenv
 {{ end }}
 
+# linear-cli's vendored skill became a stub over `linear skill show`, the guide
+# built into the installed CLI (2026-12, BOX-471).
+.agents/skills/linear-cli/references
+.agents/skills/linear-cli/VENDORED.md
+
 # Claude Code gets the Matt Pocock skills from the mattpocock-skills plugin;
 # the per-skill symlinks into ~/.agents/skills duplicated every one of them
 # (2026-11). pi still reads the vendored copies in ~/.agents/skills directly.

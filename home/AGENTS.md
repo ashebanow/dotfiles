@@ -53,7 +53,7 @@ At session end, still report the branch and its commits so the state is clear.
 ## GitHub
 
 - **Issues live in Linear, not on GitHub.** Use the `linear` CLI (`linear issue
-  view BOX-123`, `linear issue list --team BOX`) — never `gh issue`, and never
+  view BOX-123`, `linear issue query --team BOX`) — never `gh issue`, and never
   web search. GitHub is code-only: PRs, branches, releases.
 - A "GitHub issue" in the commit-message convention below is usually a Linear
   reference in practice; put the Linear ID (`BOX-123`) in the commit body.
