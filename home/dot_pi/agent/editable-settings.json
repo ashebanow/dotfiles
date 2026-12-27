@@ -34,7 +34,8 @@
   },
   "extensionChangelogVersions": {
     "{\"source\":\"npm:@feniix/pi-exa\",\"scope\":\"user\"}": "7.1.1",
-    "{\"source\":\"npm:pi-rex-subagents\",\"scope\":\"user\"}": "0.2.0"
+    "{\"source\":\"npm:pi-rex-subagents\",\"scope\":\"user\"}": "0.2.0",
+    "{\"source\":\"npm:@notlebedev/pi-direnv\",\"scope\":\"user\"}": "0.3.0"
   },
   "radiusIntroShown": true
 }
