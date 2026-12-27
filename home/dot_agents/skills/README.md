@@ -16,9 +16,8 @@ Who reads this directory:
   its own entries in `~/.agents/.skill-lock.json`; chezmoi-managed skills are
   not in that lock and must not be `npx skills`-updated.
 
-Vendored third-party skills carry a `VENDORED.md` with tag and provenance and
-a `just` recipe that refreshes them (see the repo justfile); never hand-edit.
-First-party skills are the opposite — see below.
+Vendored third-party skills are never hand-edited. First-party skills are the
+opposite — see below.
 
 ## Three provenance categories
 
@@ -27,7 +26,7 @@ Everything here is one of these. Know which before editing anything:
 | Category | Example | Rule |
 |---|---|---|
 | **First-party** | `afk-loop` | Authored here. Edit freely — see below. |
-| **Vendored** | `linear-cli` | Has `VENDORED.md` + a `just` refresh recipe. Never hand-edit. |
+| **CLI stub** | `linear-cli` | Points at `linear skill show`, the guide built into the installed CLI, so there is nothing to refresh. |
 | **Bulk-vendored** | the Matt Pocock set | Provenance in the repo-root `skills-lock.json`. Never hand-edit; refresh as a set. |
 | **npx-managed** | `find-skills` | Installed by `npx skills`; tracked in `~/.agents/.skill-lock.json`, not by chezmoi. |
 
@@ -58,8 +57,7 @@ why `afk-loop`'s SKILL.md tells the orchestrator to pass `model` per call.
 ## The Matt Pocock engineering skills
 
 The [Matt Pocock engineering set](https://github.com/mattpocock/skills)
-lives here as a bulk vendored drop. It does **not** follow the per-skill
-`VENDORED.md` convention: provenance (upstream source path and a content hash
+lives here as a bulk vendored drop. Provenance (upstream source path and a content hash
 per skill) is recorded once in the repo-root `skills-lock.json`, which was the
 manifest `npx skills` used to install them into individual repos before this
 set was promoted to the base harness. Do not hand-edit these skills — refresh
