@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# load-ssh-keys — put the SSH keys from BWS into macOS's own ssh-agent.
+#
+# macOS counterpart of nix-config's git-ssh-signing-key.service. Nothing here is
+# meant to be run by hand: the com.cattivi.dotfiles.load-ssh-keys LaunchAgent
+# runs it at login and then every few minutes, so keys come back by themselves
+# after a reboot, an agent restart or a login without network. When every key is
+# already loaded it exits without touching the keychain or the network.
+#
+# Keys go from bws to ssh-add through a pipe, never to disk. Fingerprint readers
+# are not involved, so it behaves the same with the lid open or closed.
+
+set -uo pipefail
+
+log() { printf '%s load-ssh-keys: %s\n' "$(date '+%F %T')" "$*" >&2; }
+
+# launchd's agent, whatever socket the calling shell happens to have.
+SSH_AUTH_SOCK="$(launchctl getenv SSH_AUTH_SOCK)"
+if [[ -z "$SSH_AUTH_SOCK" ]]; then
+  log "launchd has no ssh-agent socket"
+  exit 1
+fi
+export SSH_AUTH_SOCK
+
+# Public key file and the BWS id of its private half.
+keys=(
+  "github_ed25519.pub 60ce8949-f4f6-4ad2-8683-b479014ac6da" # signs commits, GitHub
+  "id_ed25519.pub fcc83acf-0a54-471a-a237-b479014d6e5f"
+  "cattivi_unifi.pub 5dd3d0f8-c4d5-4baf-a92a-b479014e1f4b"
+)
+
+# True when the agent can already sign with this key.
+loaded() { ssh-add -T "$HOME/.ssh/$1" >/dev/null 2>&1; }
+
+load_missing() {
+  local entry pub id failed=0
+  for entry in "${keys[@]}"; do
+    read -r pub id <<<"$entry"
+    loaded "$pub" && continue
+    if [[ -z "${BWS_ACCESS_TOKEN:-}" ]]; then
+      BWS_ACCESS_TOKEN="$(security find-generic-password -a "$USER" -s bws_access_token -w 2>/dev/null)"
+      if [[ -z "$BWS_ACCESS_TOKEN" ]]; then
+        log "no bws_access_token in the login keychain"
+        return 1
+      fi
+      export BWS_ACCESS_TOKEN
+    fi
+    if bws secret get "$id" 2>/dev/null | jq -er '.value' 2>/dev/null | ssh-add -q - 2>/dev/null; then
+      log "loaded ${pub%.pub}"
+    else
+      failed=1
+    fi
+  done
+  return "$failed"
+}
+
+# The network is often still coming up right after login.
+for attempt in 1 2 3 4 5 6; do
+  load_missing && exit 0
+  [[ "$attempt" -lt 6 ]] && sleep "${LOAD_SSH_KEYS_RETRY_DELAY:-10}"
+done
+log "some keys are still missing; the LaunchAgent will try again"
+exit 1

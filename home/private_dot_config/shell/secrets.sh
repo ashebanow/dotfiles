@@ -167,9 +167,10 @@ _bws_flakehub_login
 #      broken agent. It deleted keys on the failure path, silently, before any
 #      replacement had been loaded.
 #   2. Loading signing keys into an agent per shell is the surface we are
-#      removing. Desktops use the single gcr agent (see .zshenv); headless
-#      hosts do not sign at all and must not hold these keys (CONTEXT.md,
-#      "personal secret").
+#      removing. Linux desktops use the single gcr agent (see .zshenv). Macs
+#      have no such agent: a LaunchAgent runs ~/.local/bin/load-ssh-keys at
+#      login instead. Headless hosts do not sign at all and must not hold these
+#      keys (CONTEXT.md, "personal secret").
 #
 # Do not re-add a loader here. A host that genuinely needs keys in an agent
 # gets an explicit, host-scoped opt-in, not a shared shell function.
