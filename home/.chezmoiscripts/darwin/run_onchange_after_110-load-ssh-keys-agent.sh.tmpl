@@ -1,0 +1,15 @@
+#!/bin/bash
+# Start the login-time SSH key loader now, and restart it when it changes.
+# plist:  {{ include "private_Library/LaunchAgents/com.cattivi.dotfiles.load-ssh-keys.plist.tmpl" | sha256sum }}
+# script: {{ include "private_dot_local/bin/executable_load-ssh-keys" | sha256sum }}
+
+label=com.cattivi.dotfiles.load-ssh-keys
+domain="gui/$(id -u)"
+
+launchctl bootout "$domain/$label" 2>/dev/null
+# bootout returns before the job is gone, and bootstrap fails until it is.
+for _ in 1 2 3 4 5; do
+  launchctl bootstrap "$domain" "$HOME/Library/LaunchAgents/$label.plist" 2>/dev/null && exit 0
+  sleep 1
+done
+echo "load-ssh-keys: could not start the LaunchAgent; it will start at the next login" >&2

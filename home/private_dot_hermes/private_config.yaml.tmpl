@@ -1,42 +1,13 @@
 
 model:
-  # Reaches DeepSeek through the bifrost gateway rather than straight to
-  # api.deepseek.com. The `deepseek` provider profile is kept deliberately: it
-  # carries DeepSeek's reasoning wire shape (extra_body.thinking plus a top-level
-  # reasoning_effort), which is what keeps the reasoning-content contract intact
-  # across tool calls. Verified working through the gateway.
-  base_url: https://ai.fluffy-walleye.ts.net/v1
-  default: deepseek-v4-pro
-  provider: deepseek
-  # Per-client attribution (BOX-197, parent BOX-149). hermes sends the virtual
-  # key on `x-bf-vk` so the gateway records `virtual_key_name: hermes` on every
-  # log row, making its traffic filterable by client instead of anonymous.
+  # Talks to MiniMax directly over OAuth, not through the bifrost gateway, which
+  # does not serve MiniMax yet. BOX-160 tracks putting it back.
   #
-  # `x-bf-vk`, not `Authorization`: bifrost accepts a virtual key on
-  # Authorization only while auth-on-inference is disabled -- the exact
-  # condition BOX-193 flips. `x-bf-vk` works in both modes.
-  #
-  # This lives at model level, not under providers.bifrost, because hermes'
-  # per-provider `extra_headers` is matched by base_url equality
-  # (`get_custom_provider_extra_headers`, hermes_cli/config.py) while the
-  # primary turn runs as provider `deepseek` -- so a header hung on the
-  # `bifrost` entry never applied, and the request went out unattributed.
-  # `model.extra_headers` is applied unconditionally to the main client and to
-  # auxiliary calls, which is correct here: every hermes request goes to this
-  # one gateway regardless of which provider profile selected the model.
-  #
-  # The ticket's open question -- whether hermes has a provider-level key field
-  # -- resolves to `extra_headers`/`key_env`, which ARE known keys on
-  # providers.<name> entries (`_normalize_custom_provider_entry`). `api_key` is
-  # known too but feeds the OpenAI SDK's Bearer token, the header that stops
-  # working at the enforcement flip.
-  #
-  # The value arrives via the `hermes` shell function in
-  # ~/.config/shell/attribution.sh, which runs `secretspec run -S bifrost` and
-  # so resolves the same BWS item the gateway reads. `${VK_HERMES}` is expanded
-  # recursively by `_expand_env_vars` at load time, so no value is written here.
-  extra_headers:
-    x-bf-vk: "${VK_HERMES}"
+  # Keep gateway headers out of this block: `model.extra_headers` is not scoped
+  # to the gateway, so a key set here can be sent to another provider.
+  base_url: ""
+  default: MiniMax-M3
+  provider: minimax-oauth
 fallback_providers: []
 providers:
   # The gateway's model listing enumerates only its native providers (anthropic,
@@ -44,20 +15,21 @@ providers:
   # that listing and would silently go missing from the picker. Pin it
   # explicitly, and set discover_models false so live discovery can't overwrite
   # the list.
-  #
-  # MiniMax is deliberately absent. The gateway no longer serves it: its
-  # custom-provider streaming path never terminates (BOX-160), and bifrost's
-  # native MiniMax provider is still an unmerged upstream PR. pi and Zed reach
-  # MiniMax directly on the same account credits instead; hermes has no direct
-  # provider set up, so MiniMax is simply unavailable here for now.
-  # Per-client attribution (BOX-197) rides model.extra_headers above, not this
-  # entry -- see the note there for why base_url matching makes a header on
-  # this block ineffective for the primary provider.
   bifrost:
     base_url: https://ai.fluffy-walleye.ts.net/v1
     discover_models: false
     models:
       - qwen-latest
+    # Per-client attribution (BOX-197): the gateway records this virtual key on
+    # each log row. hermes matches these headers to requests by base_url, so the
+    # key only goes to the gateway. `x-bf-vk` rather than `Authorization`,
+    # because it works whether or not the gateway enforces auth.
+    #
+    # The `hermes` shell function (~/.config/shell/attribution.sh) supplies
+    # VK_HERMES through secretspec, and hermes expands it at load time, so no
+    # value is written here.
+    extra_headers:
+      x-bf-vk: "${VK_HERMES}"
 toolsets:
   - hermes-cli
 agent:
@@ -96,7 +68,7 @@ agent:
     uwu: hewwo! i'm your fwiendwy assistant uwu~ i wiww twy my best to hewp you! *nuzzles your code* OwO what's this? wet me take a wook! i pwomise to be vewy hewpful >w<
   reasoning_effort: high
   verbose: false
-  system_prompt: You are a creative assistant. Think outside the box and offer innovative solutions.
+  system_prompt: ""
 terminal:
   backend: local
   modal_mode: auto
@@ -107,11 +79,7 @@ terminal:
   home_mode: auto
   shell_init_files: []
   auto_source_bashrc: true
-  docker_image: nikolaik/python-nodejs:python3.11-nodejs20
   docker_forward_env: []
-  singularity_image: docker://nikolaik/python-nodejs:python3.11-nodejs20
-  modal_image: nikolaik/python-nodejs:python3.11-nodejs20
-  daytona_image: nikolaik/python-nodejs:python3.11-nodejs20
   container_cpu: 1
   container_memory: 5120
   container_disk: 51200
@@ -149,6 +117,9 @@ browser:
     adopt_existing_tab: false
     rewrite_loopback_urls: false
     loopback_host_alias: host.docker.internal
+{{- if eq .chezmoi.os "darwin" }}
+  executable_path: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+{{- end }}
 checkpoints:
   enabled: false
   max_snapshots: 20
@@ -346,7 +317,7 @@ display:
       - context_pct
       - cwd
   copy_shortcut: auto
-  background_process_notifications: all
+  background_process_notifications: concise
   busy_ack_detail: true
   cleanup_progress: false
   long_running_notifications: true
@@ -440,10 +411,9 @@ delegation:
   api_key: ""
   api_mode: ""
   inherit_mcp_toolsets: true
-  max_iterations: 50
   child_timeout_seconds: 600
   reasoning_effort: ""
-  max_concurrent_children: 3
+  max_concurrent_children: 10
   max_spawn_depth: 1
   orchestrator_enabled: true
   subagent_auto_approve: false
@@ -462,8 +432,8 @@ curator:
   enabled: true
   interval_hours: 168
   min_idle_hours: 2
-  stale_after_days: 30
-  archive_after_days: 90
+  stale_after_days: 14
+  archive_after_days: 30
   consolidate: false
   prune_builtins: true
   backup:
@@ -525,10 +495,6 @@ hooks_auto_accept: false
 security:
   allow_private_urls: false
   redact_secrets: true
-  tirith_enabled: true
-  tirith_path: tirith
-  tirith_timeout: 5
-  tirith_fail_open: true
   website_blocklist:
     enabled: false
     domains: []
@@ -561,7 +527,6 @@ logging:
 model_catalog:
   enabled: true
   url: https://hermes-agent.nousresearch.com/docs/api/model-catalog.json
-  ttl_hours: 1
 network:
   force_ipv4: false
 gateway:
@@ -619,7 +584,7 @@ paste_collapse_threshold_fallback: 5
 paste_collapse_char_threshold: 2000
 computer_use:
   cua_telemetry: false
-_config_version: 33
+_config_version: 57
 group_sessions_per_user: true
 platform_toolsets:
   cli:
@@ -649,4 +614,14 @@ session_reset:
   idle_minutes: 1440
   mode: both
 plugins:
-  enabled: []
+  enabled:
+    - google
+    - hermes-mobile-app-connector
+    - qqbot
+    - weixin
+  disabled: []
+_default_plugins_installed:
+  - google
+  - hermes-mobile-app-connector
+  - qqbot
+  - weixin

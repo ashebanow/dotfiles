@@ -1,3 +1,4 @@
 {{ if ne .chezmoi.os "darwin" }}
 com.cattivi.dotfiles.cleanupLogout.plist
+com.cattivi.dotfiles.load-ssh-keys.plist
 {{ end }}

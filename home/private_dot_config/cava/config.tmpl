@@ -1,0 +1,41 @@
+{{- /* Select Noctalia's theme exactly as its apply hook would, so the hook finds
+       nothing to change and the file does not drift.
+       The theme file only exists where Noctalia themes this app, so every other
+       host, the Macs included, keeps the gruvbox default. */ -}}
+{{- $theme := joinPath .chezmoi.homeDir ".config/cava/themes/noctalia" -}}
+{{- $noctalia := and (eq .chezmoi.os "linux") (stat $theme) -}}
+[general]
+framerate = 60
+bars = 0
+bar_width = 3
+bar_spacing = 1
+sensitivity = 75
+autosens = 1
+
+[smoothing]
+integral = 80
+monstercat = 1
+gravity = 120
+ignore = 0
+noise_reduction = 77
+
+[eq]
+1 = 1.0
+2 = 1.0
+3 = 1.1
+4 = 1.2
+5 = 1.5
+
+[color]
+{{- if $noctalia }}
+theme = "noctalia"
+{{- else }}
+background = '#282828'
+foreground = '#ebdbb2'
+
+gradient = 1
+gradient_count = 3
+gradient_color_1 = '#b8bb26'
+gradient_color_2 = '#fabd2f'
+gradient_color_3 = '#fb4934'
+{{- end }}
