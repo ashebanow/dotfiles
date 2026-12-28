@@ -1,0 +1,43 @@
+{{- /* lazygit cannot name a theme, so Noctalia's hook pastes the generated colours
+       into this file. Render the same block from its theme file to match.
+       The theme file only exists where Noctalia themes this app, so every other
+       host, the Macs included, keeps the gruvbox default. */ -}}
+{{- $theme := joinPath .chezmoi.homeDir ".config/lazygit/themes/noctalia.yml" -}}
+{{- $noctalia := and (eq .chezmoi.os "linux") (stat $theme) -}}
+{{- $colors := "" -}}
+{{- if $noctalia -}}
+{{-   $colors = include $theme | regexFind "(?m)^  theme:\n(    .*\n?)+" | trimSuffix "\n" -}}
+{{- end -}}
+# yaml-language-server: $schema=https://raw.githubusercontent.com/jesseduffield/lazygit/master/schema/config.json
+
+# gruvbox-dark palette adapted from:
+#   https://github.com/morhetz/gruvbox
+gui:
+  authorColors:
+    '*': '#d3869b'
+
+  border: rounded
+
+{{ if $colors -}}
+{{ $colors }}
+{{- else }}  theme:
+    activeBorderColor:
+      - '#d3869b'
+      - bold
+    inactiveBorderColor:
+      - '#bdae93'
+    optionsTextColor:
+      - '#83a598'
+    selectedLineBgColor:
+      - '#3c3836'
+    cherryPickedCommitBgColor:
+      - '#504945'
+    cherryPickedCommitFgColor:
+      - '#d3869b'
+    unstagedChangesColor:
+      - '#fb4934'
+    defaultFgColor:
+      - '#fbf1c7'
+    searchingActiveBorderColor:
+      - '#fabd2f'
+{{- end }}

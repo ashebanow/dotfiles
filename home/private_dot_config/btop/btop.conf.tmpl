@@ -1,8 +1,14 @@
+{{- /* Select Noctalia's theme exactly as its apply hook would, so the hook finds
+       nothing to change and the file does not drift.
+       The theme file only exists where Noctalia themes this app, so every other
+       host, the Macs included, keeps the gruvbox default. */ -}}
+{{- $theme := joinPath .chezmoi.homeDir ".config/btop/themes/noctalia.theme" -}}
+{{- $noctalia := and (eq .chezmoi.os "linux") (stat $theme) -}}
 #? Config file for btop v. 1.3.2
 
 #* Name of a btop++/bpytop/bashtop formatted ".theme" file, "Default" and "TTY" for builtin themes.
 #* Themes should be placed in "../share/btop/themes" relative to binary or "$HOME/.config/btop/themes"
-color_theme = "gruvbox_material_dark"
+color_theme = "{{ if $noctalia }}noctalia{{ else }}gruvbox_material_dark{{ end }}"
 
 #* If the theme set background should be shown, set to False if you want terminal background transparency.
 theme_background = True

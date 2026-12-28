@@ -1,3 +1,9 @@
+{{- /* Select Noctalia's theme exactly as its apply hook would, so the hook finds
+       nothing to change and the file does not drift.
+       The theme file only exists where Noctalia themes this app, so every other
+       host, the Macs included, keeps the gruvbox default. */ -}}
+{{- $theme := joinPath .chezmoi.homeDir ".config/ghostty/themes/noctalia" -}}
+{{- $noctalia := and (eq .chezmoi.os "linux") (stat $theme) -}}
 # ghostty +show-config --default --docs
 # ghostty +list-themes
 # ghostty +list-fonts
@@ -28,7 +34,11 @@ window-inherit-font-size        = true
 ###########################################################
 # LOOK & FEEL
 
+{{ if $noctalia -}}
+theme = noctalia
+{{- else -}}
 theme                           = dark:Gruvbox Dark Hard,light:Gruvbox Light Hard
+{{- end }}
 
 macos-titlebar-proxy-icon       = hidden
 macos-titlebar-style            = tabs
