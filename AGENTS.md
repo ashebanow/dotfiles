@@ -174,8 +174,20 @@ home/dot_claude/symlink_settings.json.tmpl    # {{ .chezmoi.sourceDir }}/dot_cla
 
 The app's edits then land in the tracked file and appear as a git diff. Used for
 `~/.claude/settings.json`, `~/.pi/agent/{settings,models,trust}.json`,
-`~/.config/zed/{settings,keymap}.json`, and VS Code's `settings.json` and
-`keybindings.json`.
+`~/.config/zed/{settings,keymap}.json`, `~/.config/zennotes/config.toml`, and VS
+Code's `settings.json` and `keybindings.json`.
+
+The app must write *through* a symlink; one that renames a temp file over its
+config replaces the link with a regular file.
+
+### Desktop-Themed Configs (Linux)
+
+Noctalia rewrites the theme setting inside app configs. Do not use the symlink
+pattern for these: the generated theme would land in the tracked file and reach
+the Macs. Template the theme setting instead, so that it already matches what
+Noctalia's hook would write when its theme file exists, and falls back to gruvbox
+everywhere else. See `btop.conf.tmpl`, `cava/config.tmpl`, `ghostty/config.tmpl`
+and `lazygit/config.yml.tmpl`. The generated theme files are never tracked.
 
 ## Branch Strategy
 
