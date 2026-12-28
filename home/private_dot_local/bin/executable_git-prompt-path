@@ -1,20 +1,71 @@
 #!/usr/bin/env bash
 
-# Ensure common binary paths are available in non-interactive Starship shells
-export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+# Starship's spawned shell may have a thin PATH: add the usual bin dirs
+# (nix profiles included, for wt and jq) without discarding what is there.
+export PATH="/etc/profiles/per-user/$USER/bin:$HOME/.nix-profile/bin:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/local/bin:$PATH:/usr/bin:/bin:/usr/sbin:/sbin"
 
+trunk_re='^(main|master|dev|src)$'
+
+# Leading Nerd Font icon: U+EB86 in a worktree, U+F413 otherwise. Written as
+# UTF-8 bytes via printf so it also works under macOS's bash 3.2, which has
+# no $'\u' escapes.
+icon_worktree=$(printf '\xee\xae\x86')   # U+EB86
+icon_dir=$(printf '\xef\x90\x93')        # U+F413
+
+# Print the main worktree's path, then the number of worktrees.
+# Prefer `wt list`, which sees every worktree of the repo wherever it lives
+# (agent harnesses like claude and pi put theirs in their own dirs); fall
+# back to git, whose first porcelain entry is always the main worktree.
+worktree_info() {
+  if command -v wt >/dev/null && command -v jq >/dev/null; then
+    wt list --minimal --format json 2>/dev/null |
+      jq -r '[.items[] | select(.worktree)] |
+             ((map(select(.worktree.main)) | .[0].worktree.path // ""), length)' &&
+      return
+  fi
+  git worktree list --porcelain 2>/dev/null |
+    awk '/^worktree /{n++; if (n==1) main=substr($0,10)} END{print main; print n+0}'
+}
+
+# Worktrunk label (project/worktree), or empty when this is not a worktree
+# of a multi-worktree repo:
+#   standard layout  project/main, project/fix-foo   -> project/<dir>
+#   linked worktree  anywhere else (agent dirs)        -> project/<dir>
+#   main checkout    not trunk-named (~/…/chezmoi)     -> "" (plain display)
+worktrunk_label=""
 if top_level=$(git rev-parse --show-toplevel 2>/dev/null); then
-  repo_name=$(basename "$top_level")
-  if [[ "$repo_name" =~ ^(main|master|dev|src)$ ]]; then
-    parent_name=$(basename "$(dirname "$top_level")")
-    echo "$parent_name/$repo_name"
+  { read -r main_wt; read -r count; } < <(worktree_info)
+  [[ -n "$main_wt" ]] || main_wt="$top_level"
+  main_name=$(basename "$main_wt")
+  if [[ "$main_name" =~ $trunk_re ]]; then
+    project=$(basename "$(dirname "$main_wt")")
   else
-    echo "$repo_name"
+    project="$main_name"
+  fi
+  if [[ "$main_name" =~ $trunk_re || ( "${count:-1}" -gt 1 && "$top_level" != "$main_wt" ) ]]; then
+    worktrunk_label="$project/$(basename "$top_level")"
+  fi
+fi
+
+if [[ -n "$worktrunk_label" ]]; then
+  icon=$icon_worktree
+  # project/worktree at the root; in a subdir append the last segment,
+  # with … marking any elided levels: project/main/lib, project/main/…/install
+  prefix=$(git rev-parse --show-prefix 2>/dev/null)
+  prefix="${prefix%/}"
+  if [[ -z "$prefix" ]]; then
+    echo "$icon $worktrunk_label"
+  elif [[ "$prefix" != */* ]]; then
+    echo "$icon $worktrunk_label/$prefix"
+  else
+    echo "$icon $worktrunk_label/…/${prefix##*/}"
   fi
 else
-  # Normal (non-repo) directory: show at most the last two segments,
-  # abbreviating $HOME as ~ (zsh %2~ style). /Users/ashebanow/Documents/
-  # Synced Files renders as Documents/Synced Files; ~/x stays ~/x.
+  icon=$icon_dir
+  # Anything else (plain dirs, single-checkout repos): show at most the
+  # last two segments, abbreviating $HOME as ~ (zsh %2~ style).
+  # /Users/ashebanow/Documents/Synced Files renders as
+  # Documents/Synced Files; ~/x stays ~/x.
   #
   # Build the display path with [[ ]] compares, NOT ${PWD/#$HOME/~}:
   # bash tilde-expands the replacement string there when running
@@ -31,10 +82,10 @@ else
   # only truncate when there are >= 3 (q has >= 2 slashes).
   q="${p#/}"
   if [[ "$q" != */*/* ]]; then
-    echo "$p"
+    echo "$icon $p"
   else
     last="${q##*/}"
     second="${q%/*}"; second="${second##*/}"
-    echo "$second/$last"
+    echo "$icon $second/$last"
   fi
 fi
