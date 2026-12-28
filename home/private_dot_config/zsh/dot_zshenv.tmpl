@@ -52,13 +52,30 @@ export SHELL=$(which zsh)
 #   - set and answers     -> keep it (a live forward, 1Password, a custom agent)
 #   - set and does not    -> drop it, so the fallback below gets a chance
 #   - unset               -> fall through to the fallback
-# The -S test makes the fallback a no-op on macOS and on headless hosts.
-if [[ -n "${SSH_AUTH_SOCK:-}" ]] && ! ssh-add -l >/dev/null 2>&1; then
-  unset SSH_AUTH_SOCK
+# Only exit 2 means "no agent there". Exit 1 is a live agent holding no keys,
+# which is how macOS's agent starts after every login: dropping that one leaves
+# ssh-add with nowhere to load a key into.
+# The -S test makes the gcr fallback a no-op on macOS and on headless hosts;
+# macOS falls back to launchd's agent instead.
+if [[ -n "${SSH_AUTH_SOCK:-}" ]]; then
+  ssh-add -l >/dev/null 2>&1
+  if [[ $? -eq 2 ]]; then
+    unset SSH_AUTH_SOCK
+  fi
 fi
 if [[ -z "${SSH_AUTH_SOCK:-}" && -S "/run/user/$UID/gcr/.ssh" ]]; then
   export SSH_AUTH_SOCK="/run/user/$UID/gcr/.ssh"
 fi
+{{- if eq .chezmoi.os "darwin" }}
+if [[ -z "${SSH_AUTH_SOCK:-}" ]]; then
+  SSH_AUTH_SOCK="$(launchctl getenv SSH_AUTH_SOCK)"
+  if [[ -n "$SSH_AUTH_SOCK" ]]; then
+    export SSH_AUTH_SOCK
+  else
+    unset SSH_AUTH_SOCK
+  fi
+fi
+{{- end }}
 
 #############################################################################
 # Secrets (BWS) — shared with bash via ~/.config/bashrc.d/999_secrets.sh
