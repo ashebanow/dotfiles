@@ -17,6 +17,25 @@ whatever already exists and only "mcpServers" is imposed on top.
 {{-   $existing = fromJson (include $path) -}}
 {{- end -}}
 {{- $mcp := fromJson (include (joinPath .chezmoi.sourceDir "dot_claude/editable-mcp-servers.json")) -}}
+{{- /* When every managed server already matches, emit the live file byte for
+       byte. Re-serialising it reorders keys and drops nulls, so a file Claude
+       Code rewrites constantly would show as changed on every apply. */ -}}
+{{- $live := dict -}}
+{{- if hasKey $existing "mcpServers" -}}
+{{-   $live = $existing.mcpServers -}}
+{{- end -}}
+{{- $inSync := not (empty $existing) -}}
+{{- range $name, $server := $mcp.mcpServers -}}
+{{-   if not (hasKey $live $name) -}}
+{{-     $inSync = false -}}
+{{-   else if ne (toJson (index $live $name)) (toJson $server) -}}
+{{-     $inSync = false -}}
+{{-   end -}}
+{{- end -}}
+{{- if $inSync -}}
+{{-   include $path -}}
+{{- else -}}
 {{- /* merge is recursive and right-biased: $mcp wins on the mcpServers keys it
        defines, and everything $existing has that $mcp lacks survives. */ -}}
-{{- toPrettyJson (merge $mcp $existing) }}
+{{-   toPrettyJson (merge $mcp $existing) -}}
+{{- end -}}
