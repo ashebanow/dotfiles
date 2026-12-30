@@ -105,7 +105,7 @@ _bws_refresh_cache() {
         # per CONTEXT.md; this cache is the Darwin delivery path, lumquat
         # reads /run/secrets/linear-api-key through the nix wrapper instead.
         # BWS item keeps its historical name `linear-mcp-api-key`.
-        echo "export LINEAR_API_KEY=\"$(bws secret get d3c9dba0-ea88-4774-bd62-b4a9001c6d9a 2>/dev/null | jq -r '.value' || true)\""
+        # echo "export LINEAR_API_KEY=\"$(bws secret get d3c9dba0-ea88-4774-bd62-b4a9001c6d9a 2>/dev/null | jq -r '.value' || true)\""
     } >"$_BWS_ENV_FILE.tmp" && mv "$_BWS_ENV_FILE.tmp" "$_BWS_ENV_FILE"
     chmod 600 "$_BWS_ENV_FILE"
 }
